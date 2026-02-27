@@ -1,0 +1,37 @@
+services:
+  mysql:
+    image: mysql:8.0
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: torres_root_password
+      MYSQL_DATABASE: torres_db
+      MYSQL_USER: torres_user
+      MYSQL_PASSWORD: torres_password
+    ports:
+      - "3311:3306"
+    volumes:
+      - torres_mysql_data:/var/lib/mysql
+    networks:
+      - torres_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: torres_root_password
+    ports:
+      - "8082:80"
+    depends_on:
+      - mysql
+    networks:
+      - torres_network
+
+volumes:
+  torres_mysql_data:
+
+networks:
+  torres_network:
